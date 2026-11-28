@@ -1,4 +1,4 @@
-package com.example.marketing.config;
+package com.example.analyseservice.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import org.springframework.context.annotation.Bean;
@@ -6,13 +6,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
@@ -33,7 +32,7 @@ public class SecurityConfig {
                 // 3. Regeln für die Endpunkte festlegen
                 .authorizeHttpRequests(auth -> auth
                         // Das Frontend (HTML, JS) darf jeder sehen
-                        .requestMatchers("/", "/index.html", "/error", "/auth/**").permitAll()
+                        .requestMatchers("/", "/index.html", "/error", "/auth/**", "/analyse.html").permitAll()
                         // Alle anderen Endpunkte (deine API) erfordern einen Token
                         .anyRequest().authenticated()
                 )

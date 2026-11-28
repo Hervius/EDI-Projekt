@@ -1,10 +1,97 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <title>Analyse-Service</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .hidden { display: none; }
+        input, button { padding: 10px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+        button { background: #28a745; color: white; border: none; cursor: pointer; font-weight: bold; }
+        .error { color: red; margin-top: 10px; }
+        .ergebnis { font-size: 1.5em; font-weight: bold; color: #0056b3; margin-top: 20px; }
+    </style>
 </head>
 <body>
-$END$
+<div class="container">
+    <h1>📊 Analyse-Service (Service 8)</h1>
+
+    <!-- Login Bereich (für den Token) -->
+    <div id="loginBereich">
+        <p>Bitte einloggen, um Analysen abzurufen.</p>
+        <input type="text" id="username" placeholder="Benutzername (admin)">
+        <input type="password" id="password" placeholder="Passwort (admin)">
+        <button onclick="login()">Einloggen</button>
+        <div id="loginFehler" class="error"></div>
+    </div>
+
+    <!-- Analyse Bereich -->
+    <div id="analyseBereich" class="hidden">
+        <p>Bereit für die Analyse.</p>
+        <button onclick="ladeUmsatz()" style="background: #007bff;">Gesamtumsatz berechnen</button>
+        <div id="umsatzErgebnis" class="ergebnis"></div>
+        <button onclick="logout()" style="background: #dc3545; margin-top: 20px;">Logout</button>
+    </div>
+</div>
+
+<script>
+    // Login-Funktion (nutzt den AuthController vom Marketing-Service)
+    async function login() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        const fehlerDiv = document.getElementById('loginFehler');
+        fehlerDiv.innerText = '';
+
+        try {
+            // WICHTIG: Wir rufen den Login-Endpunkt des Marketing-Service auf
+            const response = await fetch('/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            if (!response.ok) throw new Error('Login fehlgeschlagen.');
+
+            const data = await response.json();
+            sessionStorage.setItem('jwtToken', data.token);
+
+            document.getElementById('loginBereich').classList.add('hidden');
+            document.getElementById('analyseBereich').classList.remove('hidden');
+        } catch (error) {
+            fehlerDiv.innerText = error.message;
+        }
+    }
+
+    // Umsatz-Funktion (ruft den Analyse-Service auf)
+    async function ladeUmsatz() {
+        const token = sessionStorage.getItem('jwtToken');
+        if (!token) return;
+
+        const ergebnisDiv = document.getElementById('umsatzErgebnis');
+        ergebnisDiv.innerText = 'Lade...';
+
+        try {
+            // WICHTIG: Wir rufen den Analyse-Service auf
+            const response = await fetch('/analyse/umsatz', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+
+            if (!response.ok) throw new Error('Fehler beim Laden.');
+
+            const data = await response.json();
+            ergebnisDiv.innerText = `Gesamtumsatz: ${data.gesamtUmsatz.toFixed(2)} €`;
+        } catch (error) {
+            ergebnisDiv.innerText = 'Fehler beim Laden der Analyse.';
+            ergebnisDiv.style.color = 'red';
+        }
+    }
+
+    function logout() {
+        sessionStorage.removeItem('jwtToken');
+        document.getElementById('analyseBereich').classList.add('hidden');
+        document.getElementById('loginBereich').classList.remove('hidden');
+    }
+</script>
 </body>
 </html>

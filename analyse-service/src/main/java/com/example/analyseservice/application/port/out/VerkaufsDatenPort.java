@@ -1,4 +1,9 @@
 package com.example.analyseservice.application.port.out;
 
-public class VerkaufsDatenPort {
+import com.example.analyseservice.domain.model.VerkaufsEreignis;
+import java.util.List;
+
+// WICHTIG: interface statt class!
+public interface VerkaufsDatenPort {
+    List<VerkaufsEreignis> holeAlleVerkaeufe();
 }
